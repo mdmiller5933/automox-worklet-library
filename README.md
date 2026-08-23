@@ -4,6 +4,17 @@ Production Automox worklets and fleet tools from managing patch compliance acros
 
 Employer identifiers are anonymized (see [ANONYMIZATION.md](ANONYMIZATION.md)). The code is real.
 
+```mermaid
+flowchart LR
+    EV["evaluation runs<br>on schedule<br>(pure read)"] -->|"exit 0"| OK(["compliant.<br>nothing happens"])
+    EV -->|"exit &ne; 0"| REM["remediation<br>runs"]
+    REM --> VER["verify result<br>independently"]
+    VER --> ST["stamp registry key<br>(idempotence)"]
+    ST -->|"next cycle re-evaluates"| EV
+```
+
+*The worklet contract: evaluate cheaply and often, remediate only when needed, verify independently, and stamp so the next cycle is a no-op.*
+
 ## The worklets
 
 | Worklet | The problem it solves |
@@ -22,6 +33,20 @@ Employer identifiers are anonymized (see [ANONYMIZATION.md](ANONYMIZATION.md)). 
 | `tools/localadmin-audit/` | Audits local Administrators membership fleet-wide. The subtle part: `net localgroup` silently hides Entra ID SIDs, so naive audits miss cloud-identity admins entirely. This one reads the group properly and reports grants-by-reference so a central join can expand role members |
 
 ## Authoring rules I follow
+
+```mermaid
+flowchart TB
+    subgraph S0["session 0 &mdash; SYSTEM (where worklets run)"]
+        W["wu-reboot-nag<br>remediation"]
+    end
+    subgraph S1["user session (where UI is possible)"]
+        T["user-context scheduled task<br>runs hourly as the logged-on user"] --> N["restart toast with the<br>real update deadline"]
+    end
+    W -->|"installs, once"| T
+    W x-. "cannot draw UI across<br>this boundary" .-x N
+```
+
+*The library's central trick: SYSTEM cannot draw UI, so the worklet installs a user-context task once and the task owns the toast.*
 
 The full guide is in [docs/worklet-authoring.md](docs/worklet-authoring.md), but the rules that matter most:
 
