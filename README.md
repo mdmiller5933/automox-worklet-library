@@ -1,6 +1,6 @@
 # automox-worklet-library
 
-Production Automox worklets and fleet tools from managing patch compliance across a ~270-endpoint Windows fleet organized in three deployment rings. A worklet is a paired PowerShell script set: an **evaluation** that decides whether a device needs work (exit 0 = compliant, non-zero = remediate) and a **remediation** that does the work. I wrote 43 of them in production; this repo carries the ones that teach something.
+Production Automox worklets and fleet tools from managing patch compliance across a ~500-endpoint Windows fleet organized in three deployment rings. A worklet is a paired PowerShell script set: an **evaluation** that decides whether a device needs work (exit 0 = compliant, non-zero = remediate) and a **remediation** that does the work. I wrote 43 of them in production; this repo carries the ones that teach something.
 
 Employer identifiers are anonymized (see [ANONYMIZATION.md](ANONYMIZATION.md)). The code is real.
 
